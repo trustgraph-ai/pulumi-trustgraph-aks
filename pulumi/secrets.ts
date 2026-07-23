@@ -5,6 +5,7 @@ import * as random from "@pulumi/random";
 
 import { appDeploy } from './application';
 import { aiHubEndpoint, apiKey1 } from './ai-keys';
+import { gpt51 } from './ai-models';
 import { k8sProvider } from './cluster';
 
 export const iamBootstrapToken = new random.RandomPassword(
@@ -53,15 +54,17 @@ export const grafanaSecret = new k8s.core.v1.Secret(
 );
 
 export const aiSecret = new k8s.core.v1.Secret(
-    "azure-ai-credentials",
+    "azure-openai-credentials",
     {
         metadata: {
-            name: "azure-ai-credentials",
+            name: "azure-openai-credentials",
             namespace: "trustgraph"
         },
         stringData: {
             "azure-token": apiKey1,
-            "azure-endpoint": aiHubEndpoint.apply(s => s.replace(/\/+$/, "") + "/openai/v1/chat/completions"),
+            "azure-endpoint": aiHubEndpoint.apply(s => s.replace(/\/+$/, "")),
+            "azure-api-version": "2024-12-01-preview",
+            "azure-model": gpt51.name,
         },
     },
     { provider: k8sProvider, dependsOn: appDeploy }

@@ -203,7 +203,7 @@ spec:
         expect(aiAccount).toBeDefined();
         expect(aiProject).toBeDefined();
         expect(aiDeployment).toBeDefined();
-        expect(aiDeployment?.inputs.deploymentName).toBe("mistral-large-3");
+        expect(aiDeployment?.inputs.deploymentName).toBe("gpt-51");
 
         // K8s provider
         const k8sProvider = createdResources.find(r => r.type === "pulumi:providers:kubernetes");
@@ -267,7 +267,7 @@ spec:
         const secrets = createdResources.filter(r => r.type === "kubernetes:core/v1:Secret");
         const iamSecret = secrets.find(s => s.inputs.metadata?.name === "iam-bootstrap-token");
         const grafanaSecret = secrets.find(s => s.inputs.metadata?.name === "grafana-secret");
-        const aiSecret = secrets.find(s => s.inputs.metadata?.name === "azure-ai-credentials");
+        const aiSecret = secrets.find(s => s.inputs.metadata?.name === "azure-openai-credentials");
         expect(iamSecret).toBeDefined();
         expect(grafanaSecret).toBeDefined();
         expect(aiSecret).toBeDefined();

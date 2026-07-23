@@ -5,10 +5,10 @@ import { azureProvider } from './azure-provider';
 import { aiHub, aiProject } from './ai-project';
 import { llmQuota } from './config';
 
-export const mistralLarge = new cognitiveservices.Deployment(
-    "mistral-large-deployment",
+export const gpt51 = new cognitiveservices.Deployment(
+    "gpt-51-deployment",
     {
-        deploymentName: "mistral-large-3",
+        deploymentName: "gpt-51",
         accountName: aiHub.name,
         resourceGroupName: resourceGroup.name,
         sku: {
@@ -17,9 +17,9 @@ export const mistralLarge = new cognitiveservices.Deployment(
         },
         properties: {
             model: {
-                format: "Mistral AI",
-                name: "Mistral-Large-3",
-                version: "1",
+                format: "OpenAI",
+                name: "gpt-5.1",
+                version: "2025-11-13",
             },
         },
     },

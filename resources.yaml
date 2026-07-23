@@ -44,7 +44,7 @@ items:
           - '8088'
           - --log-level
           - INFO
-          image: docker.io/trustgraph/trustgraph-flow:2.5.16
+          image: docker.io/trustgraph/trustgraph-flow:2.7.13
           name: api-gateway
           ports:
           - containerPort: 8088
@@ -52,10 +52,10 @@ items:
           resources:
             limits:
               cpu: '0.5'
-              memory: 768M
+              memory: 1024M
             requests:
               cpu: '0.1'
-              memory: 768M
+              memory: 1024M
         enableServiceLinks: false
         volumes: []
 - apiVersion: v1
@@ -114,7 +114,7 @@ items:
         containers:
         - env:
           - name: JVM_OPTS
-            value: -Xms500M -Xmx500M -Dcassandra.skip_wait_for_gossip_to_settle=0
+            value: -Xms1000M -Xmx1000M -Dcassandra.skip_wait_for_gossip_to_settle=0
           image: docker.io/cassandra:5.0.8
           name: cassandra
           ports:
@@ -123,10 +123,10 @@ items:
           resources:
             limits:
               cpu: '1.0'
-              memory: 2000M
+              memory: 2400M
             requests:
               cpu: '0.5'
-              memory: 2000M
+              memory: 2400M
           volumeMounts:
           - mountPath: /var/lib/cassandra
             name: cassandra
@@ -254,14 +254,16 @@ items:
       "document-embeddings-response": "response:tg:document-embeddings:{workspace}:{id}",
       "embeddings-request": "request:tg:embeddings:{workspace}:{id}", "embeddings-response":
       "response:tg:embeddings:{workspace}:{id}", "explainability": "flow:tg:triples-store:{workspace}:{id}",
-      "librarian-request": "request:tg:librarian:{workspace}", "librarian-response":
-      "response:tg:librarian:{workspace}", "prompt-request": "request:tg:prompt-rag:{workspace}:{id}",
-      "prompt-response": "response:tg:prompt-rag:{workspace}:{id}", "request": "request:tg:document-rag:{workspace}:{id}",
-      "response": "response:tg:document-rag:{workspace}:{id}"}}, "embeddings:{id}":
-      {"parameters": {"model": "{embeddings-model}"}, "topics": {"request": "request:tg:embeddings:{workspace}:{id}",
-      "response": "response:tg:embeddings:{workspace}:{id}"}}, "graph-embeddings-query:{id}":
-      {"topics": {"request": "request:tg:graph-embeddings:{workspace}:{id}", "response":
-      "response:tg:graph-embeddings:{workspace}:{id}"}}, "graph-embeddings-write:{id}":
+      "keyword-index-request": "request:tg:keyword-index:{workspace}:{id}", "keyword-index-response":
+      "response:tg:keyword-index:{workspace}:{id}", "librarian-request": "request:tg:librarian:{workspace}",
+      "librarian-response": "response:tg:librarian:{workspace}", "prompt-request":
+      "request:tg:prompt-rag:{workspace}:{id}", "prompt-response": "response:tg:prompt-rag:{workspace}:{id}",
+      "request": "request:tg:document-rag:{workspace}:{id}", "reranker-request": "request:tg:reranker:{workspace}:{id}",
+      "reranker-response": "response:tg:reranker:{workspace}:{id}", "response": "response:tg:document-rag:{workspace}:{id}"}},
+      "embeddings:{id}": {"parameters": {"model": "{embeddings-model}"}, "topics":
+      {"request": "request:tg:embeddings:{workspace}:{id}", "response": "response:tg:embeddings:{workspace}:{id}"}},
+      "graph-embeddings-query:{id}": {"topics": {"request": "request:tg:graph-embeddings:{workspace}:{id}",
+      "response": "response:tg:graph-embeddings:{workspace}:{id}"}}, "graph-embeddings-write:{id}":
       {"topics": {"input": "flow:tg:graph-embeddings-store:{workspace}:{id}"}}, "graph-embeddings:{id}":
       {"topics": {"embeddings-request": "request:tg:embeddings:{workspace}:{id}",
       "embeddings-response": "response:tg:embeddings:{workspace}:{id}", "input": "flow:tg:entity-contexts-load:{workspace}:{id}",
@@ -273,16 +275,21 @@ items:
       "librarian-request": "request:tg:librarian:{workspace}", "librarian-response":
       "response:tg:librarian:{workspace}", "prompt-request": "request:tg:prompt-rag:{workspace}:{id}",
       "prompt-response": "response:tg:prompt-rag:{workspace}:{id}", "request": "request:tg:graph-rag:{workspace}:{id}",
-      "response": "response:tg:graph-rag:{workspace}:{id}", "triples-request": "request:tg:triples:{workspace}:{id}",
-      "triples-response": "response:tg:triples:{workspace}:{id}"}}, "kg-extract-definitions:{id}":
-      {"topics": {"entity-contexts": "flow:tg:entity-contexts-load:{workspace}:{id}",
+      "reranker-request": "request:tg:reranker:{workspace}:{id}", "reranker-response":
+      "response:tg:reranker:{workspace}:{id}", "response": "response:tg:graph-rag:{workspace}:{id}",
+      "triples-request": "request:tg:triples:{workspace}:{id}", "triples-response":
+      "response:tg:triples:{workspace}:{id}"}}, "image-to-text:{id}": {"topics": {"request":
+      "request:tg:image-to-text:{workspace}:{id}", "response": "response:tg:image-to-text:{workspace}:{id}"}},
+      "kg-extract-definitions:{id}": {"topics": {"entity-contexts": "flow:tg:entity-contexts-load:{workspace}:{id}",
       "input": "flow:tg:chunk-load:{workspace}:{id}", "prompt-request": "request:tg:prompt:{workspace}:{id}",
       "prompt-response": "response:tg:prompt:{workspace}:{id}", "triples": "flow:tg:triples-store:{workspace}:{id}"}},
       "kg-extract-relationships:{id}": {"topics": {"input": "flow:tg:chunk-load:{workspace}:{id}",
       "prompt-request": "request:tg:prompt:{workspace}:{id}", "prompt-response": "response:tg:prompt:{workspace}:{id}",
       "triples": "flow:tg:triples-store:{workspace}:{id}"}}, "kg-store:{id}": {"topics":
       {"graph-embeddings-input": "flow:tg:graph-embeddings-store:{workspace}:{id}",
-      "triples-input": "flow:tg:triples-store:{workspace}:{id}"}}, "mcp-tool:{id}":
+      "triples-input": "flow:tg:triples-store:{workspace}:{id}"}}, "kw-index:{id}":
+      {"topics": {"input": "flow:tg:chunk-load:{workspace}:{id}", "request": "request:tg:keyword-index:{workspace}:{id}",
+      "response": "response:tg:keyword-index:{workspace}:{id}"}}, "mcp-tool:{id}":
       {"topics": {"request": "request:tg:mcp-tool:{workspace}:{id}", "response": "response:tg:mcp-tool:{workspace}:{id}",
       "text-completion-request": "request:tg:text-completion:{workspace}:{id}", "text-completion-response":
       "response:tg:text-completion:{workspace}:{id}"}}, "metering-rag:{id}": {"topics":
@@ -297,6 +304,8 @@ items:
       "prompt:{id}": {"topics": {"request": "request:tg:prompt:{workspace}:{id}",
       "response": "response:tg:prompt:{workspace}:{id}", "text-completion-request":
       "request:tg:text-completion:{workspace}:{id}", "text-completion-response": "response:tg:text-completion:{workspace}:{id}"}},
+      "reranker:{id}": {"parameters": {"model": "{reranker-model}"}, "topics": {"request":
+      "request:tg:reranker:{workspace}:{id}", "response": "response:tg:reranker:{workspace}:{id}"}},
       "row-embeddings-query:{id}": {"topics": {"request": "request:tg:row-embeddings:{workspace}:{id}",
       "response": "response:tg:row-embeddings:{workspace}:{id}"}}, "row-embeddings-write:{id}":
       {"topics": {"input": "flow:tg:row-embeddings-store:{workspace}:{id}"}}, "row-embeddings:{id}":
@@ -334,11 +343,15 @@ items:
       "request:tg:graph-embeddings:{workspace}:{id}", "response": "response:tg:graph-embeddings:{workspace}:{id}"},
       "graph-embeddings-store": {"flow": "flow:tg:graph-embeddings-store:{workspace}:{id}"},
       "graph-rag": {"request": "request:tg:graph-rag:{workspace}:{id}", "response":
-      "response:tg:graph-rag:{workspace}:{id}"}, "mcp-tool": {"request": "request:tg:mcp-tool:{workspace}:{id}",
-      "response": "response:tg:mcp-tool:{workspace}:{id}"}, "nlp-query": {"request":
-      "request:tg:nlp-query:{workspace}:{id}", "response": "response:tg:nlp-query:{workspace}:{id}"},
-      "prompt": {"request": "request:tg:prompt:{workspace}:{id}", "response": "response:tg:prompt:{workspace}:{id}"},
-      "row-embeddings": {"request": "request:tg:row-embeddings:{workspace}:{id}",
+      "response:tg:graph-rag:{workspace}:{id}"}, "image-to-text": {"request": "request:tg:image-to-text:{workspace}:{id}",
+      "response": "response:tg:image-to-text:{workspace}:{id}"}, "keyword-index":
+      {"request": "request:tg:keyword-index:{workspace}:{id}", "response": "response:tg:keyword-index:{workspace}:{id}"},
+      "mcp-tool": {"request": "request:tg:mcp-tool:{workspace}:{id}", "response":
+      "response:tg:mcp-tool:{workspace}:{id}"}, "nlp-query": {"request": "request:tg:nlp-query:{workspace}:{id}",
+      "response": "response:tg:nlp-query:{workspace}:{id}"}, "prompt": {"request":
+      "request:tg:prompt:{workspace}:{id}", "response": "response:tg:prompt:{workspace}:{id}"},
+      "reranker": {"request": "request:tg:reranker:{workspace}:{id}", "response":
+      "response:tg:reranker:{workspace}:{id}"}, "row-embeddings": {"request": "request:tg:row-embeddings:{workspace}:{id}",
       "response": "response:tg:row-embeddings:{workspace}:{id}"}, "row-embeddings-store":
       {"flow": "flow:tg:row-embeddings-store:{workspace}:{id}"}, "rows": {"request":
       "request:tg:rows:{workspace}:{id}", "response": "response:tg:rows:{workspace}:{id}"},
@@ -352,8 +365,8 @@ items:
       "flow:tg:text-document-load:{workspace}:{id}"}, "triples": {"request": "request:tg:triples:{workspace}:{id}",
       "response": "response:tg:triples:{workspace}:{id}"}, "triples-store": {"flow":
       "flow:tg:triples-store:{workspace}:{id}"}}, "parameters": {"chunk-overlap":
-      {"advanced": true, "description": "Chunk overlap", "order": 7, "type": "chunk-overlap"},
-      "chunk-size": {"advanced": true, "description": "Chunk size", "order": 6, "type":
+      {"advanced": true, "description": "Chunk overlap", "order": 8, "type": "chunk-overlap"},
+      "chunk-size": {"advanced": true, "description": "Chunk size", "order": 7, "type":
       "chunk-size"}, "embeddings-model": {"advanced": true, "description": "Embeddings
       model", "order": 5, "type": "embeddings-model"}, "llm-model": {"advanced": false,
       "description": "LLM model", "order": 1, "type": "llm-model"}, "llm-rag-model":
@@ -361,15 +374,16 @@ items:
       RAG", "order": 2, "type": "llm-model"}, "llm-rag-temperature": {"advanced":
       true, "description": "LLM temperature for RAG", "order": 4, "type": "llm-temperature"},
       "llm-temperature": {"advanced": true, "description": "LLM temperature", "order":
-      3, "type": "llm-temperature"}}, "tags": ["document-rag", "graph-rag", "kgcore"]},
-      "ontology": {"blueprint": {}, "description": "Ontology RAG + knowledge cores",
-      "flow": {"agent-manager:{id}": {"topics": {"embeddings-request": "request:tg:embeddings:{workspace}:{id}",
-      "embeddings-response": "response:tg:embeddings:{workspace}:{id}", "explainability":
-      "flow:tg:triples-store:{workspace}:{id}", "graph-rag-request": "request:tg:graph-rag:{workspace}:{id}",
-      "graph-rag-response": "response:tg:graph-rag:{workspace}:{id}", "librarian-request":
-      "request:tg:librarian:{workspace}", "librarian-response": "response:tg:librarian:{workspace}",
-      "mcp-tool-request": "request:tg:mcp-tool:{workspace}:{id}", "mcp-tool-response":
-      "response:tg:mcp-tool:{workspace}:{id}", "next": "request:tg:agent:{workspace}:{id}",
+      3, "type": "llm-temperature"}, "reranker-model": {"advanced": true, "description":
+      "Re-ranker model", "order": 6, "type": "reranker-model"}}, "tags": ["document-rag",
+      "graph-rag", "kgcore"]}, "ontology": {"blueprint": {}, "description": "Ontology
+      RAG + knowledge cores", "flow": {"agent-manager:{id}": {"topics": {"embeddings-request":
+      "request:tg:embeddings:{workspace}:{id}", "embeddings-response": "response:tg:embeddings:{workspace}:{id}",
+      "explainability": "flow:tg:triples-store:{workspace}:{id}", "graph-rag-request":
+      "request:tg:graph-rag:{workspace}:{id}", "graph-rag-response": "response:tg:graph-rag:{workspace}:{id}",
+      "librarian-request": "request:tg:librarian:{workspace}", "librarian-response":
+      "response:tg:librarian:{workspace}", "mcp-tool-request": "request:tg:mcp-tool:{workspace}:{id}",
+      "mcp-tool-response": "response:tg:mcp-tool:{workspace}:{id}", "next": "request:tg:agent:{workspace}:{id}",
       "prompt-request": "request:tg:prompt-rag:{workspace}:{id}", "prompt-response":
       "response:tg:prompt-rag:{workspace}:{id}", "request": "request:tg:agent:{workspace}:{id}",
       "response": "response:tg:agent:{workspace}:{id}", "row-embeddings-query-request":
@@ -401,14 +415,15 @@ items:
       "librarian-request": "request:tg:librarian:{workspace}", "librarian-response":
       "response:tg:librarian:{workspace}", "prompt-request": "request:tg:prompt-rag:{workspace}:{id}",
       "prompt-response": "response:tg:prompt-rag:{workspace}:{id}", "request": "request:tg:graph-rag:{workspace}:{id}",
-      "response": "response:tg:graph-rag:{workspace}:{id}", "triples-request": "request:tg:triples:{workspace}:{id}",
-      "triples-response": "response:tg:triples:{workspace}:{id}"}}, "kg-extract-ontology:{id}":
-      {"topics": {"embeddings-request": "request:tg:embeddings:{workspace}:{id}",
-      "embeddings-response": "response:tg:embeddings:{workspace}:{id}", "entity-contexts":
-      "flow:tg:entity-contexts-load:{workspace}:{id}", "input": "flow:tg:chunk-load:{workspace}:{id}",
-      "prompt-request": "request:tg:prompt:{workspace}:{id}", "prompt-response": "response:tg:prompt:{workspace}:{id}",
-      "triples": "flow:tg:triples-store:{workspace}:{id}"}}, "kg-store:{id}": {"topics":
-      {"graph-embeddings-input": "flow:tg:graph-embeddings-store:{workspace}:{id}",
+      "reranker-request": "request:tg:reranker:{workspace}:{id}", "reranker-response":
+      "response:tg:reranker:{workspace}:{id}", "response": "response:tg:graph-rag:{workspace}:{id}",
+      "triples-request": "request:tg:triples:{workspace}:{id}", "triples-response":
+      "response:tg:triples:{workspace}:{id}"}}, "kg-extract-ontology:{id}": {"topics":
+      {"embeddings-request": "request:tg:embeddings:{workspace}:{id}", "embeddings-response":
+      "response:tg:embeddings:{workspace}:{id}", "entity-contexts": "flow:tg:entity-contexts-load:{workspace}:{id}",
+      "input": "flow:tg:chunk-load:{workspace}:{id}", "prompt-request": "request:tg:prompt:{workspace}:{id}",
+      "prompt-response": "response:tg:prompt:{workspace}:{id}", "triples": "flow:tg:triples-store:{workspace}:{id}"}},
+      "kg-store:{id}": {"topics": {"graph-embeddings-input": "flow:tg:graph-embeddings-store:{workspace}:{id}",
       "triples-input": "flow:tg:triples-store:{workspace}:{id}"}}, "mcp-tool:{id}":
       {"topics": {"request": "request:tg:mcp-tool:{workspace}:{id}", "response": "response:tg:mcp-tool:{workspace}:{id}",
       "text-completion-request": "request:tg:text-completion:{workspace}:{id}", "text-completion-response":
@@ -421,6 +436,8 @@ items:
       "prompt:{id}": {"topics": {"request": "request:tg:prompt:{workspace}:{id}",
       "response": "response:tg:prompt:{workspace}:{id}", "text-completion-request":
       "request:tg:text-completion:{workspace}:{id}", "text-completion-response": "response:tg:text-completion:{workspace}:{id}"}},
+      "reranker:{id}": {"parameters": {"model": "{reranker-model}"}, "topics": {"request":
+      "request:tg:reranker:{workspace}:{id}", "response": "response:tg:reranker:{workspace}:{id}"}},
       "sparql-query:{id}": {"topics": {"request": "request:tg:sparql:{workspace}:{id}",
       "response": "response:tg:sparql:{workspace}:{id}", "triples-request": "request:tg:triples:{workspace}:{id}",
       "triples-response": "response:tg:triples:{workspace}:{id}"}}, "text-completion-rag:{id}":
@@ -441,32 +458,34 @@ items:
       "response:tg:graph-rag:{workspace}:{id}"}, "mcp-tool": {"request": "request:tg:mcp-tool:{workspace}:{id}",
       "response": "response:tg:mcp-tool:{workspace}:{id}"}, "prompt": {"request":
       "request:tg:prompt:{workspace}:{id}", "response": "response:tg:prompt:{workspace}:{id}"},
-      "sparql": {"request": "request:tg:sparql:{workspace}:{id}", "response": "response:tg:sparql:{workspace}:{id}"},
-      "text-completion": {"request": "request:tg:text-completion:{workspace}:{id}",
-      "response": "response:tg:text-completion:{workspace}:{id}"}, "text-load": {"flow":
-      "flow:tg:text-document-load:{workspace}:{id}"}, "triples": {"request": "request:tg:triples:{workspace}:{id}",
-      "response": "response:tg:triples:{workspace}:{id}"}, "triples-store": {"flow":
-      "flow:tg:triples-store:{workspace}:{id}"}}, "parameters": {"chunk-overlap":
-      {"advanced": true, "description": "Chunk overlap", "order": 7, "type": "chunk-overlap"},
-      "chunk-size": {"advanced": true, "description": "Chunk size", "order": 6, "type":
-      "chunk-size"}, "embeddings-model": {"advanced": true, "description": "Embeddings
-      model", "order": 5, "type": "embeddings-model"}, "llm-model": {"advanced": false,
-      "description": "LLM model", "order": 1, "type": "llm-model"}, "llm-rag-model":
-      {"advanced": true, "controlled-by": "llm-model", "description": "LLM model for
-      RAG", "order": 2, "type": "llm-model"}, "llm-rag-temperature": {"advanced":
-      true, "description": "LLM temperature for RAG", "order": 4, "type": "llm-temperature"},
-      "llm-temperature": {"advanced": true, "description": "LLM temperature", "order":
-      3, "type": "llm-temperature"}}, "tags": ["onto-rag", "kgcore"]}, "structured":
-      {"blueprint": {}, "description": "Structured data extraction and querying",
-      "flow": {"agent-manager:{id}": {"topics": {"embeddings-request": "request:tg:embeddings:{workspace}:{id}",
-      "embeddings-response": "response:tg:embeddings:{workspace}:{id}", "explainability":
-      "flow:tg:triples-store:{workspace}:{id}", "graph-rag-request": "request:tg:graph-rag:{workspace}:{id}",
-      "graph-rag-response": "response:tg:graph-rag:{workspace}:{id}", "librarian-request":
-      "request:tg:librarian:{workspace}", "librarian-response": "response:tg:librarian:{workspace}",
-      "mcp-tool-request": "request:tg:mcp-tool:{workspace}:{id}", "mcp-tool-response":
-      "response:tg:mcp-tool:{workspace}:{id}", "next": "request:tg:agent:{workspace}:{id}",
-      "prompt-request": "request:tg:prompt-rag:{workspace}:{id}", "prompt-response":
-      "response:tg:prompt-rag:{workspace}:{id}", "request": "request:tg:agent:{workspace}:{id}",
+      "reranker": {"request": "request:tg:reranker:{workspace}:{id}", "response":
+      "response:tg:reranker:{workspace}:{id}"}, "sparql": {"request": "request:tg:sparql:{workspace}:{id}",
+      "response": "response:tg:sparql:{workspace}:{id}"}, "text-completion": {"request":
+      "request:tg:text-completion:{workspace}:{id}", "response": "response:tg:text-completion:{workspace}:{id}"},
+      "text-load": {"flow": "flow:tg:text-document-load:{workspace}:{id}"}, "triples":
+      {"request": "request:tg:triples:{workspace}:{id}", "response": "response:tg:triples:{workspace}:{id}"},
+      "triples-store": {"flow": "flow:tg:triples-store:{workspace}:{id}"}}, "parameters":
+      {"chunk-overlap": {"advanced": true, "description": "Chunk overlap", "order":
+      8, "type": "chunk-overlap"}, "chunk-size": {"advanced": true, "description":
+      "Chunk size", "order": 7, "type": "chunk-size"}, "embeddings-model": {"advanced":
+      true, "description": "Embeddings model", "order": 5, "type": "embeddings-model"},
+      "llm-model": {"advanced": false, "description": "LLM model", "order": 1, "type":
+      "llm-model"}, "llm-rag-model": {"advanced": true, "controlled-by": "llm-model",
+      "description": "LLM model for RAG", "order": 2, "type": "llm-model"}, "llm-rag-temperature":
+      {"advanced": true, "description": "LLM temperature for RAG", "order": 4, "type":
+      "llm-temperature"}, "llm-temperature": {"advanced": true, "description": "LLM
+      temperature", "order": 3, "type": "llm-temperature"}, "reranker-model": {"advanced":
+      true, "description": "Re-ranker model", "order": 6, "type": "reranker-model"}},
+      "tags": ["onto-rag", "kgcore"]}, "structured": {"blueprint": {}, "description":
+      "Structured data extraction and querying", "flow": {"agent-manager:{id}": {"topics":
+      {"embeddings-request": "request:tg:embeddings:{workspace}:{id}", "embeddings-response":
+      "response:tg:embeddings:{workspace}:{id}", "explainability": "flow:tg:triples-store:{workspace}:{id}",
+      "graph-rag-request": "request:tg:graph-rag:{workspace}:{id}", "graph-rag-response":
+      "response:tg:graph-rag:{workspace}:{id}", "librarian-request": "request:tg:librarian:{workspace}",
+      "librarian-response": "response:tg:librarian:{workspace}", "mcp-tool-request":
+      "request:tg:mcp-tool:{workspace}:{id}", "mcp-tool-response": "response:tg:mcp-tool:{workspace}:{id}",
+      "next": "request:tg:agent:{workspace}:{id}", "prompt-request": "request:tg:prompt-rag:{workspace}:{id}",
+      "prompt-response": "response:tg:prompt-rag:{workspace}:{id}", "request": "request:tg:agent:{workspace}:{id}",
       "response": "response:tg:agent:{workspace}:{id}", "row-embeddings-query-request":
       "request:tg:row-embeddings:{workspace}:{id}", "row-embeddings-query-response":
       "response:tg:row-embeddings:{workspace}:{id}", "structured-query-request": "request:tg:structured-query:{workspace}:{id}",
@@ -537,23 +556,24 @@ items:
       {"request": "request:tg:text-completion:{workspace}:{id}", "response": "response:tg:text-completion:{workspace}:{id}"},
       "text-load": {"flow": "flow:tg:text-document-load:{workspace}:{id}"}}, "parameters":
       {"chunk-overlap": {"advanced": true, "description": "Chunk overlap", "order":
-      7, "type": "chunk-overlap"}, "chunk-size": {"advanced": true, "description":
-      "Chunk size", "order": 6, "type": "chunk-size"}, "embeddings-model": {"advanced":
+      8, "type": "chunk-overlap"}, "chunk-size": {"advanced": true, "description":
+      "Chunk size", "order": 7, "type": "chunk-size"}, "embeddings-model": {"advanced":
       true, "description": "Embeddings model", "order": 5, "type": "embeddings-model"},
       "llm-model": {"advanced": false, "description": "LLM model", "order": 1, "type":
       "llm-model"}, "llm-rag-model": {"advanced": true, "controlled-by": "llm-model",
       "description": "LLM model for RAG", "order": 2, "type": "llm-model"}, "llm-rag-temperature":
       {"advanced": true, "description": "LLM temperature for RAG", "order": 4, "type":
       "llm-temperature"}, "llm-temperature": {"advanced": true, "description": "LLM
-      temperature", "order": 3, "type": "llm-temperature"}}, "tags": ["structured"]}},
-      "interface-description": {"agent": {"description": "Agent service", "kind":
-      "request-response"}, "document-embeddings": {"description": "Document embeddings
-      service", "kind": "request-response"}, "document-embeddings-store": {"description":
-      "Document embeddings loader", "kind": "send"}, "document-load": {"description":
-      "Document loader", "kind": "send", "visible": true}, "document-rag": {"description":
-      "ChunkRAG service", "kind": "request-response"}, "entity-contexts-load": {"description":
-      "Entity contexts loader", "kind": "send"}, "graph-embeddings": {"description":
-      "Graph embeddings service", "kind": "request-response"}, "graph-embeddings-store":
+      temperature", "order": 3, "type": "llm-temperature"}, "reranker-model": {"advanced":
+      true, "description": "Re-ranker model", "order": 6, "type": "reranker-model"}},
+      "tags": ["structured"]}}, "interface-description": {"agent": {"description":
+      "Agent service", "kind": "request-response"}, "document-embeddings": {"description":
+      "Document embeddings service", "kind": "request-response"}, "document-embeddings-store":
+      {"description": "Document embeddings loader", "kind": "send"}, "document-load":
+      {"description": "Document loader", "kind": "send", "visible": true}, "document-rag":
+      {"description": "ChunkRAG service", "kind": "request-response"}, "entity-contexts-load":
+      {"description": "Entity contexts loader", "kind": "send"}, "graph-embeddings":
+      {"description": "Graph embeddings service", "kind": "request-response"}, "graph-embeddings-store":
       {"description": "Graph embeddings loader", "kind": "send"}, "graph-rag": {"description":
       "GraphRAG service", "kind": "request-response"}, "nlp-query": {"description":
       "NLP question to GraphQL service", "kind": "request-response"}, "objects": {"description":
@@ -599,16 +619,21 @@ items:
       {"description": "bge-large-en-v1.5", "id": "BAAI/bge-large-en-v1.5"}, {"description":
       "gte-large", "id": "thenlper/gte-large"}, {"description": "multilingual-e5-large",
       "id": "intfloat/multilingual-e5-large"}], "required": true, "type": "string"},
-      "llm-model": {"default": "mistral-large-3", "description": "LLM model to use",
-      "enum": [{"description": "Mistral Large 3", "id": "mistral-large-3"}], "required":
-      true, "type": "string"}, "llm-temperature": {"default": 0.3, "description":
-      "LLM temperature", "helper": "A floating point number between 0 and 1", "max":
-      10, "min": 0, "placeholder": 0.3, "required": true, "type": "float"}}, "prompt":
-      {"system": "You are a helpful assistant.", "template-index": ["agent-kg-extract",
-      "agent-react", "diagnose-csv", "diagnose-json", "diagnose-structured-data",
-      "diagnose-xml", "document-prompt", "extract-concepts", "extract-definitions",
-      "extract-relationships", "extract-rows", "extract-topics", "extract-with-ontologies",
-      "graphql-generation", "kg-edge-reasoning", "kg-edge-scoring", "kg-prompt", "kg-synthesis",
+      "llm-model": {"default": "gpt-51", "description": "LLM model to use", "enum":
+      [{"description": "GPT 5.1", "id": "gpt-51"}], "required": true, "type": "string"},
+      "llm-temperature": {"default": 0.3, "description": "LLM temperature", "helper":
+      "A floating point number between 0 and 1", "max": 10, "min": 0, "placeholder":
+      0.3, "required": true, "type": "float"}, "reranker-model": {"default": "ms-marco-MiniLM-L-12-v2",
+      "description": "Re-ranking model to use", "enum": [{"description": "ms-marco-MiniLM-L-12-v2
+      - good quality/speed balance", "id": "ms-marco-MiniLM-L-12-v2"}, {"description":
+      "ms-marco-TinyBERT-L-2-v2 - small / fast", "id": "ms-marco-TinyBERT-L-2-v2"},
+      {"description": "ms-marco-MultiBERT-L-12 - multilingual", "id": "ms-marco-MultiBERT-L-12"},
+      {"description": "ce-esci-MiniLM-L12-v2 - e-commerce tuned", "id": "ce-esci-MiniLM-L12-v2"}],
+      "required": true, "type": "string"}}, "prompt": {"system": "You are a helpful
+      assistant.", "template-index": ["agent-kg-extract", "agent-react", "diagnose-csv",
+      "diagnose-json", "diagnose-structured-data", "diagnose-xml", "document-prompt",
+      "extract-concepts", "extract-definitions", "extract-relationships", "extract-rows",
+      "extract-topics", "extract-with-ontologies", "graphql-generation", "kg-synthesis",
       "pattern-select", "plan-create", "plan-step-execute", "plan-synthesise", "question",
       "schema-selection", "supervisor-decompose", "supervisor-synthesise", "task-type-classify"],
       "template.agent-kg-extract": {"object-schema": {"oneOf": [{"properties": {"definition":
@@ -1436,42 +1461,7 @@ items:
       string generated to answer the question", "type": "string"}, "variables": {"additionalProperties":
       true, "description": "Object containing any GraphQL variables needed for the
       query", "type": "object"}}, "required": ["query", "variables", "confidence"],
-      "type": "object"}}, "template.kg-edge-reasoning": {"object-schema": {"properties":
-      {"id": {"type": "string"}, "reasoning": {"type": "string"}}, "required": ["id",
-      "reasoning"], "type": "object"}, "prompt": "Study the following knowledge statements
-      in Cypher format, extracted from a knowledge graph. Each relationship has an
-      id property.\n\nHere are the knowledge statements:\n{% for edge in knowledge
-      %}({{edge.s}})-[{{edge.p}} {id: \"{{edge.id}}\"}]->({{edge.o}})\n{% endfor %}\n\nFor
-      each knowledge statement, explain briefly (5-10 words) why it is relevant to
-      answering the question below.\n\nOutput format: JSONL (one JSON object per line,
-      no array wrapper)\nEach line must include an \"id\" field and a \"reasoning\"
-      field.\n\n{\"id\": \"edge_id\", \"reasoning\": \"brief explanation of relevance\"}\n\nRequirements:\n-
-      Each line must be a complete, valid JSON object\n- No commas between lines\n-
-      No [ ] array brackets\n- No markdown formatting or prefixes\n- Do not provide
-      explanations, only output JSONL\n\nExample output:\n{\"id\": \"a3f9b2c1\", \"reasoning\":
-      \"Establishes employment relationship relevant to query\"}\n{\"id\": \"b7e2d4f9\",
-      \"reasoning\": \"Identifies the organisation''s sector\"}\n\nQuestion: {{query}}\n",
-      "response-type": "jsonl"}, "template.kg-edge-scoring": {"object-schema": {"properties":
-      {"id": {"type": "string"}, "score": {"maximum": 10, "minimum": 1, "type": "number"}},
-      "required": ["id", "score"], "type": "object"}, "prompt": "Study the following
-      knowledge statements in Cypher format, extracted from a knowledge graph. Each
-      relationship has an id property.\n\nHere are the knowledge statements:\n{% for
-      edge in knowledge %}({{edge.s}})-[{{edge.p}} {id: \"{{edge.id}}\"}]->({{edge.o}})\n{%
-      endfor %}\n\nScore each knowledge statement for relevance to the question below.
-      Assign a score from 1 (not relevant) to 10 (highly relevant).\n\nOutput format:
-      JSONL (one JSON object per line, no array wrapper)\nEach line must include an
-      \"id\" field and a \"score\" field.\n\n{\"id\": \"edge_id\", \"score\": N}\n\nRequirements:\n-
-      Each line must be a complete, valid JSON object\n- No commas between lines\n-
-      No [ ] array brackets\n- No markdown formatting or prefixes\n- Do not provide
-      explanations, only output JSONL\n\nExample output:\n{\"id\": \"a3f9b2c1\", \"score\":
-      9}\n{\"id\": \"b7e2d4f9\", \"score\": 3}\n\nQuestion: {{query}}\n", "response-type":
-      "jsonl"}, "template.kg-prompt": {"prompt": "Study the following knowledge statements
-      in Cypher format, extracted from a knowledge graph. Base your response only
-      on the provided statements. You may draw logical inferences by combining multiple
-      statements, but do not introduce outside knowledge.\n\nHere''s the knowledge
-      statements:\n{% for edge in knowledge %}({{edge.s}})-[{{edge.p}}]->({{edge.o}})\n{%endfor%}\n\nUse
-      only the provided knowledge statements to respond to the following:\n{{query}}\n",
-      "response-type": "text"}, "template.kg-synthesis": {"prompt": "Study the following
+      "type": "object"}}, "template.kg-synthesis": {"prompt": "Study the following
       knowledge statements in Cypher format, extracted from a knowledge graph. Base
       your response only on the provided statements. You may draw logical inferences
       by combining multiple statements, but do not introduce outside knowledge. Answer
@@ -1629,15 +1619,15 @@ items:
               secretKeyRef:
                 key: token
                 name: iam-bootstrap-token
-          image: docker.io/trustgraph/trustgraph-flow:2.5.16
+          image: docker.io/trustgraph/trustgraph-flow:2.7.13
           name: control
           resources:
             limits:
               cpu: '0.5'
-              memory: 256M
+              memory: 1024M
             requests:
               cpu: '0.1'
-              memory: 256M
+              memory: 1024M
           volumeMounts:
           - mountPath: /etc/trustgraph/launch/
             name: control-launch-cfg
@@ -1681,7 +1671,7 @@ items:
           app: ddg-mcp-server
       spec:
         containers:
-        - image: docker.io/trustgraph/ddg-mcp-server:0.1.0
+        - image: docker.io/trustgraph/ddg-mcp-server:0.1.1
           name: ddg-mcp-server
           ports:
           - containerPort: 9870
@@ -1733,15 +1723,15 @@ items:
           - pulsar://pulsar:6650
           - --log-level
           - INFO
-          image: docker.io/trustgraph/trustgraph-unstructured:2.5.16
+          image: docker.io/trustgraph/trustgraph-unstructured:2.7.13
           name: document-decoder
           resources:
             limits:
               cpu: '0.5'
-              memory: 1400M
+              memory: 2048M
             requests:
               cpu: '0.1'
-              memory: 1400M
+              memory: 2048M
         enableServiceLinks: false
         volumes: []
 - apiVersion: v1
@@ -1767,7 +1757,9 @@ items:
       \n  \"params\":\n    \"id\": \"graph-embeddings\"\n    \"pubsub_backend\": \"\
       pulsar\"\n    \"pulsar_host\": \"pulsar://pulsar:6650\"\n- \"class\": \"trustgraph.embeddings.row_embeddings.Processor\"\
       \n  \"params\":\n    \"id\": \"row-embeddings\"\n    \"pubsub_backend\": \"\
-      pulsar\"\n    \"pulsar_host\": \"pulsar://pulsar:6650\""
+      pulsar\"\n    \"pulsar_host\": \"pulsar://pulsar:6650\"\n- \"class\": \"trustgraph.reranker.flashrank.Processor\"\
+      \n  \"params\":\n    \"concurrency\": 1\n    \"id\": \"reranker\"\n    \"pubsub_backend\"\
+      : \"pulsar\"\n    \"pulsar_host\": \"pulsar://pulsar:6650\""
   kind: ConfigMap
   metadata:
     name: embeddings-launch-cfg
@@ -1796,15 +1788,15 @@ items:
           - INFO
           - -c
           - /etc/trustgraph/launch.yaml
-          image: docker.io/trustgraph/trustgraph-flow:2.5.16
+          image: docker.io/trustgraph/trustgraph-flow:2.7.13
           name: embeddings
           resources:
             limits:
               cpu: '4.0'
-              memory: 640M
+              memory: 2G
             requests:
-              cpu: '0.5'
-              memory: 640M
+              cpu: '2.0'
+              memory: 2G
           volumeMounts:
           - mountPath: /etc/trustgraph/
             name: embeddings-launch-cfg
@@ -2778,10 +2770,10 @@ items:
           resources:
             limits:
               cpu: '1.0'
-              memory: 256M
+              memory: 1024M
             requests:
               cpu: '0.5'
-              memory: 256M
+              memory: 1024M
           volumeMounts:
           - mountPath: /var/lib/grafana
             name: grafana-storage
@@ -2822,9 +2814,8 @@ items:
 - apiVersion: v1
   data:
     launch.yaml: "\"processors\":\n- \"class\": \"trustgraph.chunking.recursive.Processor\"\
-      \n  \"params\":\n    \"chunk_overlap\": 100\n    \"chunk_size\": 2000\n    \"\
-      id\": \"chunker\"\n    \"pubsub_backend\": \"pulsar\"\n    \"pulsar_host\":\
-      \ \"pulsar://pulsar:6650\"\n- \"class\": \"trustgraph.extract.kg.definitions.Processor\"\
+      \n  \"params\":\n    \"id\": \"chunker\"\n    \"pubsub_backend\": \"pulsar\"\
+      \n    \"pulsar_host\": \"pulsar://pulsar:6650\"\n- \"class\": \"trustgraph.extract.kg.definitions.Processor\"\
       \n  \"params\":\n    \"concurrency\": 1\n    \"id\": \"kg-extract-definitions\"\
       \n    \"pubsub_backend\": \"pulsar\"\n    \"pulsar_host\": \"pulsar://pulsar:6650\"\
       \n- \"class\": \"trustgraph.extract.kg.ontology.Processor\"\n  \"params\":\n\
@@ -2866,15 +2857,15 @@ items:
           - INFO
           - -c
           - /etc/trustgraph/launch.yaml
-          image: docker.io/trustgraph/trustgraph-flow:2.5.16
+          image: docker.io/trustgraph/trustgraph-flow:2.7.13
           name: ingest
           resources:
             limits:
               cpu: '0.5'
-              memory: 256M
+              memory: 1024M
             requests:
               cpu: '0.1'
-              memory: 256M
+              memory: 1024M
           volumeMounts:
           - mountPath: /etc/trustgraph/
             name: ingest-launch-cfg
@@ -3001,7 +2992,7 @@ items:
           - mcp-server
           - --port
           - '8000'
-          image: docker.io/trustgraph/trustgraph-mcp:2.5.16
+          image: docker.io/trustgraph/trustgraph-mcp:2.7.13
           name: mcp-server
           ports:
           - containerPort: 8000
@@ -3099,11 +3090,11 @@ items:
             hostPort: 9090
           resources:
             limits:
-              cpu: '0.5'
-              memory: 128M
+              cpu: '1.0'
+              memory: 4G
             requests:
-              cpu: '0.1'
-              memory: 128M
+              cpu: '0.5'
+              memory: 4G
           volumeMounts:
           - mountPath: /etc/prometheus/
             name: prometheus-cfg
@@ -3272,7 +3263,7 @@ items:
             bookie
           env:
           - name: BOOKIE_MEM
-            value: -Xms256m -Xmx256m -XX:MaxDirectMemorySize=256m
+            value: -Xms512m -Xmx512m -XX:MaxDirectMemorySize=512m
           - name: advertisedAddress
             value: bookie
           - name: bookieId
@@ -3291,10 +3282,10 @@ items:
           resources:
             limits:
               cpu: '1'
-              memory: 1024M
+              memory: 2048M
             requests:
               cpu: '0.1'
-              memory: 1024M
+              memory: 2048M
           volumeMounts:
           - mountPath: /pulsar/data
             name: bookie
@@ -3329,7 +3320,7 @@ items:
           - bin/apply-config-from-env.py conf/broker.conf && exec bin/pulsar broker
           env:
           - name: PULSAR_MEM
-            value: -Xms384m -Xmx384m -XX:MaxDirectMemorySize=384m
+            value: -Xms1024m -Xmx1024m -XX:MaxDirectMemorySize=1024m
           - name: advertisedAddress
             value: pulsar
           - name: advertisedListeners
@@ -3356,10 +3347,10 @@ items:
           resources:
             limits:
               cpu: '1'
-              memory: 800M
+              memory: 3000M
             requests:
               cpu: '0.1'
-              memory: 800M
+              memory: 3000M
         enableServiceLinks: false
         volumes: []
 - apiVersion: v1
@@ -3479,29 +3470,32 @@ items:
 - apiVersion: v1
   data:
     launch.yaml: "\"processors\":\n- \"class\": \"trustgraph.agent.orchestrator.Processor\"\
-      \n  \"params\":\n    \"id\": \"agent-manager\"\n    \"pubsub_backend\": \"pulsar\"\
-      \n    \"pulsar_host\": \"pulsar://pulsar:6650\"\n- \"class\": \"trustgraph.retrieval.graph_rag.Processor\"\
-      \n  \"params\":\n    \"concurrency\": 1\n    \"edge_limit\": 30\n    \"edge_score_limit\"\
-      : 10\n    \"entity_limit\": 50\n    \"id\": \"graph-rag\"\n    \"max_path_length\"\
+      \n  \"params\":\n    \"concurrency\": 1\n    \"id\": \"agent-manager\"\n   \
+      \ \"pubsub_backend\": \"pulsar\"\n    \"pulsar_host\": \"pulsar://pulsar:6650\"\
+      \n- \"class\": \"trustgraph.retrieval.graph_rag.Processor\"\n  \"params\":\n\
+      \    \"concurrency\": 1\n    \"edge_limit\": 30\n    \"edge_score_limit\": 10\n\
+      \    \"entity_limit\": 50\n    \"id\": \"graph-rag\"\n    \"max_path_length\"\
       : 2\n    \"max_subgraph_size\": 100\n    \"pubsub_backend\": \"pulsar\"\n  \
       \  \"pulsar_host\": \"pulsar://pulsar:6650\"\n    \"triple_limit\": 30\n- \"\
       class\": \"trustgraph.retrieval.document_rag.Processor\"\n  \"params\":\n  \
-      \  \"doc_limit\": 20\n    \"id\": \"document-rag\"\n    \"pubsub_backend\":\
-      \ \"pulsar\"\n    \"pulsar_host\": \"pulsar://pulsar:6650\"\n- \"class\": \"\
-      trustgraph.retrieval.nlp_query.Processor\"\n  \"params\":\n    \"id\": \"nlp-query\"\
-      \n    \"pubsub_backend\": \"pulsar\"\n    \"pulsar_host\": \"pulsar://pulsar:6650\"\
-      \n- \"class\": \"trustgraph.retrieval.structured_query.Processor\"\n  \"params\"\
-      :\n    \"id\": \"structured-query\"\n    \"pubsub_backend\": \"pulsar\"\n  \
-      \  \"pulsar_host\": \"pulsar://pulsar:6650\"\n- \"class\": \"trustgraph.retrieval.structured_diag.Processor\"\
-      \n  \"params\":\n    \"id\": \"structured-diag\"\n    \"pubsub_backend\": \"\
-      pulsar\"\n    \"pulsar_host\": \"pulsar://pulsar:6650\"\n- \"class\": \"trustgraph.query.sparql.Processor\"\
-      \n  \"params\":\n    \"id\": \"sparql-query\"\n    \"pubsub_backend\": \"pulsar\"\
+      \  \"concurrency\": 1\n    \"doc_limit\": 20\n    \"id\": \"document-rag\"\n\
+      \    \"pubsub_backend\": \"pulsar\"\n    \"pulsar_host\": \"pulsar://pulsar:6650\"\
+      \n    \"retrieval_mode\": \"vector\"\n- \"class\": \"trustgraph.retrieval.nlp_query.Processor\"\
+      \n  \"params\":\n    \"concurrency\": 1\n    \"id\": \"nlp-query\"\n    \"pubsub_backend\"\
+      : \"pulsar\"\n    \"pulsar_host\": \"pulsar://pulsar:6650\"\n- \"class\": \"\
+      trustgraph.retrieval.structured_query.Processor\"\n  \"params\":\n    \"concurrency\"\
+      : 1\n    \"id\": \"structured-query\"\n    \"pubsub_backend\": \"pulsar\"\n\
+      \    \"pulsar_host\": \"pulsar://pulsar:6650\"\n- \"class\": \"trustgraph.retrieval.structured_diag.Processor\"\
+      \n  \"params\":\n    \"concurrency\": 1\n    \"id\": \"structured-diag\"\n \
+      \   \"pubsub_backend\": \"pulsar\"\n    \"pulsar_host\": \"pulsar://pulsar:6650\"\
+      \n- \"class\": \"trustgraph.query.sparql.Processor\"\n  \"params\":\n    \"\
+      concurrency\": 1\n    \"id\": \"sparql-query\"\n    \"pubsub_backend\": \"pulsar\"\
       \n    \"pulsar_host\": \"pulsar://pulsar:6650\"\n- \"class\": \"trustgraph.prompt.template.Processor\"\
       \n  \"params\":\n    \"concurrency\": 1\n    \"id\": \"prompt-rag\"\n    \"\
       pubsub_backend\": \"pulsar\"\n    \"pulsar_host\": \"pulsar://pulsar:6650\"\n\
-      - \"class\": \"trustgraph.agent.mcp_tool.Service\"\n  \"params\":\n    \"id\"\
-      : \"mcp-tool\"\n    \"pubsub_backend\": \"pulsar\"\n    \"pulsar_host\": \"\
-      pulsar://pulsar:6650\""
+      - \"class\": \"trustgraph.agent.mcp_tool.Service\"\n  \"params\":\n    \"concurrency\"\
+      : 1\n    \"id\": \"mcp-tool\"\n    \"pubsub_backend\": \"pulsar\"\n    \"pulsar_host\"\
+      : \"pulsar://pulsar:6650\""
   kind: ConfigMap
   metadata:
     name: rag-launch-cfg
@@ -3530,15 +3524,15 @@ items:
           - INFO
           - -c
           - /etc/trustgraph/launch.yaml
-          image: docker.io/trustgraph/trustgraph-flow:2.5.16
+          image: docker.io/trustgraph/trustgraph-flow:2.7.13
           name: rag
           resources:
             limits:
               cpu: '0.5'
-              memory: 256M
+              memory: 2048M
             requests:
               cpu: '0.1'
-              memory: 256M
+              memory: 2048M
           volumeMounts:
           - mountPath: /etc/trustgraph/
             name: rag-launch-cfg
@@ -3563,9 +3557,10 @@ items:
   data:
     launch.yaml: "\"processors\":\n- \"class\": \"trustgraph.query.rows.cassandra.Processor\"\
       \n  \"params\":\n    \"cassandra_host\": \"cassandra\"\n    \"cassandra_replication_factor\"\
-      : 1\n    \"id\": \"rows-query\"\n    \"pubsub_backend\": \"pulsar\"\n    \"\
-      pulsar_host\": \"pulsar://pulsar:6650\"\n- \"class\": \"trustgraph.storage.rows.cassandra.Processor\"\
-      \n  \"params\":\n    \"cassandra_host\": \"cassandra\"\n    \"cassandra_replication_factor\"\
+      : 1\n    \"concurrency\": 1\n    \"id\": \"rows-query\"\n    \"pubsub_backend\"\
+      : \"pulsar\"\n    \"pulsar_host\": \"pulsar://pulsar:6650\"\n- \"class\": \"\
+      trustgraph.storage.rows.cassandra.Processor\"\n  \"params\":\n    \"cassandra_host\"\
+      : \"cassandra\"\n    \"cassandra_replication_factor\": 1\n    \"concurrency\"\
       : 1\n    \"id\": \"rows-write\"\n    \"pubsub_backend\": \"pulsar\"\n    \"\
       pulsar_host\": \"pulsar://pulsar:6650\""
   kind: ConfigMap
@@ -3596,7 +3591,7 @@ items:
           - INFO
           - -c
           - /etc/trustgraph/launch.yaml
-          image: docker.io/trustgraph/trustgraph-flow:2.5.16
+          image: docker.io/trustgraph/trustgraph-flow:2.7.13
           name: rows
           resources:
             limits:
@@ -3627,12 +3622,12 @@ items:
       app: rows
 - apiVersion: v1
   data:
-    launch.yaml: "\"processors\":\n- \"class\": \"trustgraph.model.text_completion.azure.Processor\"\
+    launch.yaml: "\"processors\":\n- \"class\": \"trustgraph.model.text_completion.azure_openai.Processor\"\
       \n  \"params\":\n    \"concurrency\": 1\n    \"id\": \"text-completion\"\n \
       \   \"max_output_tokens\": 4096\n    \"pubsub_backend\": \"pulsar\"\n    \"\
       pulsar_host\": \"pulsar://pulsar:6650\"\n    \"temperature\": 0\n- \"class\"\
-      : \"trustgraph.model.text_completion.azure.Processor\"\n  \"params\":\n    \"\
-      concurrency\": 1\n    \"id\": \"text-completion-rag\"\n    \"max_output_tokens\"\
+      : \"trustgraph.model.text_completion.azure_openai.Processor\"\n  \"params\"\
+      :\n    \"concurrency\": 1\n    \"id\": \"text-completion-rag\"\n    \"max_output_tokens\"\
       : 4096\n    \"pubsub_backend\": \"pulsar\"\n    \"pulsar_host\": \"pulsar://pulsar:6650\"\
       \n    \"temperature\": 0"
   kind: ConfigMap
@@ -3668,21 +3663,26 @@ items:
             valueFrom:
               secretKeyRef:
                 key: azure-token
-                name: azure-ai-credentials
+                name: azure-openai-credentials
+          - name: AZURE_MODEL
+            valueFrom:
+              secretKeyRef:
+                key: azure-model
+                name: azure-openai-credentials
           - name: AZURE_ENDPOINT
             valueFrom:
               secretKeyRef:
                 key: azure-endpoint
-                name: azure-ai-credentials
-          image: docker.io/trustgraph/trustgraph-flow:2.5.16
+                name: azure-openai-credentials
+          image: docker.io/trustgraph/trustgraph-flow:2.7.13
           name: text-completion
           resources:
             limits:
               cpu: '0.5'
-              memory: 128M
+              memory: 1024M
             requests:
               cpu: '0.1'
-              memory: 128M
+              memory: 1024M
           volumeMounts:
           - mountPath: /etc/trustgraph/
             name: text-completion-launch-cfg
@@ -3707,9 +3707,10 @@ items:
   data:
     launch.yaml: "\"processors\":\n- \"class\": \"trustgraph.query.triples.cassandra.Processor\"\
       \n  \"params\":\n    \"cassandra_host\": \"cassandra\"\n    \"cassandra_replication_factor\"\
-      : 1\n    \"id\": \"triples-query\"\n    \"pubsub_backend\": \"pulsar\"\n   \
-      \ \"pulsar_host\": \"pulsar://pulsar:6650\"\n- \"class\": \"trustgraph.storage.triples.cassandra.Processor\"\
-      \n  \"params\":\n    \"cassandra_host\": \"cassandra\"\n    \"cassandra_replication_factor\"\
+      : 1\n    \"concurrency\": 3\n    \"id\": \"triples-query\"\n    \"pubsub_backend\"\
+      : \"pulsar\"\n    \"pulsar_host\": \"pulsar://pulsar:6650\"\n- \"class\": \"\
+      trustgraph.storage.triples.cassandra.Processor\"\n  \"params\":\n    \"cassandra_host\"\
+      : \"cassandra\"\n    \"cassandra_replication_factor\": 1\n    \"concurrency\"\
       : 1\n    \"id\": \"triples-write\"\n    \"pubsub_backend\": \"pulsar\"\n   \
       \ \"pulsar_host\": \"pulsar://pulsar:6650\""
   kind: ConfigMap
@@ -3740,15 +3741,15 @@ items:
           - INFO
           - -c
           - /etc/trustgraph/launch.yaml
-          image: docker.io/trustgraph/trustgraph-flow:2.5.16
+          image: docker.io/trustgraph/trustgraph-flow:2.7.13
           name: triples
           resources:
             limits:
-              cpu: '0.5'
-              memory: 512M
+              cpu: '1.0'
+              memory: 1500M
             requests:
-              cpu: '0.1'
-              memory: 512M
+              cpu: '1.0'
+              memory: 1500M
           volumeMounts:
           - mountPath: /etc/trustgraph/
             name: triples-launch-cfg
@@ -3787,7 +3788,7 @@ items:
           app: trustgraph-ui
       spec:
         containers:
-        - image: docker.io/trustgraph/trustgraph-ui:0.2.7
+        - image: docker.io/trustgraph/trustgraph-ui:1.0.0
           name: trustgraph-ui
           ports:
           - containerPort: 8888
@@ -3816,26 +3817,27 @@ items:
 - apiVersion: v1
   data:
     launch.yaml: "\"processors\":\n- \"class\": \"trustgraph.query.doc_embeddings.qdrant.Processor\"\
-      \n  \"params\":\n    \"id\": \"doc-embeddings-query\"\n    \"pubsub_backend\"\
-      : \"pulsar\"\n    \"pulsar_host\": \"pulsar://pulsar:6650\"\n    \"store_uri\"\
-      : \"http://qdrant:6333\"\n- \"class\": \"trustgraph.storage.doc_embeddings.qdrant.Processor\"\
-      \n  \"params\":\n    \"id\": \"doc-embeddings-write\"\n    \"pubsub_backend\"\
-      : \"pulsar\"\n    \"pulsar_host\": \"pulsar://pulsar:6650\"\n    \"qdrant_replication_factor\"\
-      : 1\n    \"qdrant_shard_number\": 1\n    \"store_uri\": \"http://qdrant:6333\"\
-      \n- \"class\": \"trustgraph.query.graph_embeddings.qdrant.Processor\"\n  \"\
-      params\":\n    \"id\": \"graph-embeddings-query\"\n    \"pubsub_backend\": \"\
-      pulsar\"\n    \"pulsar_host\": \"pulsar://pulsar:6650\"\n    \"store_uri\":\
-      \ \"http://qdrant:6333\"\n- \"class\": \"trustgraph.storage.graph_embeddings.qdrant.Processor\"\
-      \n  \"params\":\n    \"id\": \"graph-embeddings-write\"\n    \"pubsub_backend\"\
-      : \"pulsar\"\n    \"pulsar_host\": \"pulsar://pulsar:6650\"\n    \"qdrant_replication_factor\"\
-      : 1\n    \"qdrant_shard_number\": 1\n    \"store_uri\": \"http://qdrant:6333\"\
-      \n- \"class\": \"trustgraph.query.row_embeddings.qdrant.Processor\"\n  \"params\"\
-      :\n    \"id\": \"row-embeddings-query\"\n    \"pubsub_backend\": \"pulsar\"\n\
-      \    \"pulsar_host\": \"pulsar://pulsar:6650\"\n    \"store_uri\": \"http://qdrant:6333\"\
-      \n- \"class\": \"trustgraph.storage.row_embeddings.qdrant.Processor\"\n  \"\
-      params\":\n    \"id\": \"row-embeddings-write\"\n    \"pubsub_backend\": \"\
-      pulsar\"\n    \"pulsar_host\": \"pulsar://pulsar:6650\"\n    \"qdrant_replication_factor\"\
-      : 1\n    \"qdrant_shard_number\": 1\n    \"store_uri\": \"http://qdrant:6333\""
+      \n  \"params\":\n    \"concurrency\": 1\n    \"id\": \"doc-embeddings-query\"\
+      \n    \"pubsub_backend\": \"pulsar\"\n    \"pulsar_host\": \"pulsar://pulsar:6650\"\
+      \n    \"store_uri\": \"http://qdrant:6333\"\n- \"class\": \"trustgraph.storage.doc_embeddings.qdrant.Processor\"\
+      \n  \"params\":\n    \"concurrency\": 1\n    \"id\": \"doc-embeddings-write\"\
+      \n    \"pubsub_backend\": \"pulsar\"\n    \"pulsar_host\": \"pulsar://pulsar:6650\"\
+      \n    \"qdrant_replication_factor\": 1\n    \"qdrant_shard_number\": 1\n   \
+      \ \"store_uri\": \"http://qdrant:6333\"\n- \"class\": \"trustgraph.query.graph_embeddings.qdrant.Processor\"\
+      \n  \"params\":\n    \"concurrency\": 1\n    \"id\": \"graph-embeddings-query\"\
+      \n    \"pubsub_backend\": \"pulsar\"\n    \"pulsar_host\": \"pulsar://pulsar:6650\"\
+      \n    \"store_uri\": \"http://qdrant:6333\"\n- \"class\": \"trustgraph.storage.graph_embeddings.qdrant.Processor\"\
+      \n  \"params\":\n    \"concurrency\": 1\n    \"id\": \"graph-embeddings-write\"\
+      \n    \"pubsub_backend\": \"pulsar\"\n    \"pulsar_host\": \"pulsar://pulsar:6650\"\
+      \n    \"qdrant_replication_factor\": 1\n    \"qdrant_shard_number\": 1\n   \
+      \ \"store_uri\": \"http://qdrant:6333\"\n- \"class\": \"trustgraph.query.row_embeddings.qdrant.Processor\"\
+      \n  \"params\":\n    \"concurrency\": 1\n    \"id\": \"row-embeddings-query\"\
+      \n    \"pubsub_backend\": \"pulsar\"\n    \"pulsar_host\": \"pulsar://pulsar:6650\"\
+      \n    \"store_uri\": \"http://qdrant:6333\"\n- \"class\": \"trustgraph.storage.row_embeddings.qdrant.Processor\"\
+      \n  \"params\":\n    \"concurrency\": 1\n    \"id\": \"row-embeddings-write\"\
+      \n    \"pubsub_backend\": \"pulsar\"\n    \"pulsar_host\": \"pulsar://pulsar:6650\"\
+      \n    \"qdrant_replication_factor\": 1\n    \"qdrant_shard_number\": 1\n   \
+      \ \"store_uri\": \"http://qdrant:6333\""
   kind: ConfigMap
   metadata:
     name: vector-store-cfg
@@ -3864,15 +3866,15 @@ items:
           - INFO
           - -c
           - /etc/trustgraph/launch.yaml
-          image: docker.io/trustgraph/trustgraph-flow:2.5.16
+          image: docker.io/trustgraph/trustgraph-flow:2.7.13
           name: vector-store
           resources:
             limits:
               cpu: '0.5'
-              memory: 256M
+              memory: 2048M
             requests:
               cpu: '0.1'
-              memory: 256M
+              memory: 2048M
           volumeMounts:
           - mountPath: /etc/trustgraph/
             name: vector-store-cfg
