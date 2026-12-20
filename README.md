@@ -35,7 +35,7 @@ Roadmap to deploy is:
 - Install Pulumi
 - Setup Pulumi
 - Configure your environment with Azure credentials using `az login`
-- Modify the local configuration to do what you want
+- Generate the deployment configuration
 - Deploy
 - Configure DNS
 - Use the system
@@ -112,13 +112,28 @@ and it will use the configuration in `Pulumi.azure.yaml`.
 Standard Azure client configuration e.g. use `az login` to configure
 credentials.
 
-## Modify the local configuration to do what you want
+## Generate the deployment configuration
 
-You can edit:
-- settings in `Pulumi.STACKNAME.yaml` e.g. Pulumi.azure.yaml
-- change `resources.yaml` with whatever you want to deploy.
-  The resources.yaml file was created using the TrustGraph config portal,
-  so you can re-generate your own.
+Generate `resources.yaml` using the TrustGraph cloud config tool:
+
+```
+npx @trustgraph/cloud-config --platform aks
+```
+
+This fetches the latest stable TrustGraph configuration for AKS from the
+TrustGraph configuration API. To use a specific version:
+
+```
+npx @trustgraph/cloud-config --platform aks --version 2.11
+```
+
+Or to use the latest (possibly unstable) version:
+
+```
+npx @trustgraph/cloud-config --platform aks --latest
+```
+
+## Configure Pulumi settings
 
 The `Pulumi.STACKNAME.yaml` configuration file contains settings for:
 
@@ -261,72 +276,14 @@ To use a different model, three things need to change:
    multiple models, maintain a `dependsOn` chain so they deploy
    sequentially (Azure doesn't handle parallel model deployments well).
 
-2. **Update `config.json`** — the `azure` component's `models` field
-   controls which models appear in the TrustGraph UI dropdown.  Change
-   the `default` and `enum` to match your deployed models:
+2. **Update the AKS profile** — the model configuration is managed in the
+   `@trustgraph/cloud-config` package's AKS profile.  The `id` must match
+   the `deploymentName` in `ai-models.ts`.
 
-   ```json
-   {
-       "name": "azure",
-       "parameters": {
-           "max-output-tokens": 4096,
-           "models": {
-               "type": "string",
-               "description": "LLM model to use",
-               "default": "your-model-name",
-               "enum": [
-                   {
-                       "id": "your-model-name",
-                       "description": "Your Model Display Name"
-                   }
-               ],
-               "required": true
-           }
-       }
-   }
-   ```
-
-   The `id` must match the `deploymentName` in `ai-models.ts`.
-
-3. **Regenerate `resources.yaml`** — run the config generator to
-   rebuild the Kubernetes resource definitions:
+3. **Regenerate `resources.yaml`**:
 
    ```
-   ./update-config aks-k8s 2.5.16
+   npx @trustgraph/cloud-config --platform aks
    ```
 
 Available models can be found in the Azure AI Foundry model catalog.
-
-## Customizing memory settings
-
-The `config.json` file includes an `override` component that allows
-customization of memory settings for various services.  Parameters are
-merged into the global parameters block.
-
-For example, in `config.json`:
-
-```json
-{
-    "name": "override",
-    "parameters": {
-        "cassandra-heap": "500M",
-        "cassandra-memory-limit": "2000M",
-        "cassandra-memory-reservation": "2000M",
-        "api-gateway-memory-limit": "768M",
-        "api-gateway-memory-reservation": "768M"
-    }
-}
-```
-
-Available parameters include:
-- `cassandra-heap` - Cassandra JVM heap size
-- `cassandra-memory-limit` - Cassandra container memory limit
-- `cassandra-memory-reservation` - Cassandra container memory reservation
-- `api-gateway-memory-limit` - API gateway container memory limit
-- `api-gateway-memory-reservation` - API gateway container memory reservation
-
-After changing memory settings, regenerate `resources.yaml`:
-
-```
-./update-config aks-k8s 2.5.16
-```
