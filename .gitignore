@@ -2,3 +2,4 @@
 pulumi/node_modules
 pulumi/ssh-private.key
 pulumi/kube.cfg
+resources.yaml
